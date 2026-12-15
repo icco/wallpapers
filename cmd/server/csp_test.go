@@ -7,7 +7,7 @@ import (
 )
 
 func TestContentSecurityPolicy(t *testing.T) {
-	h := newSecure().Handler(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {}))
+	h := newSecure().Handler(http.HandlerFunc(func(_ http.ResponseWriter, _ *http.Request) {}))
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "https://walls.example.com/", nil))
 	if got := rec.Header().Get("Content-Security-Policy"); got != csp {
