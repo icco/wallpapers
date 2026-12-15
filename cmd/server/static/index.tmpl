@@ -81,18 +81,5 @@
 {{define "scripts"}}
 <script src="/js/imagesloaded.pkgd.min.js"></script>
 <script src="/js/isotope.pkgd.min.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', function () {
-    var box = document.getElementById('box');
-
-    var iso = new Isotope(box, {
-      itemSelector: '.item',
-      layoutMode: 'masonry'
-    });
-
-    imagesLoaded(box, function () {
-      iso.layout();
-    });
-  });
-</script>
+<script src="/js/index.js"></script>
 {{end}}

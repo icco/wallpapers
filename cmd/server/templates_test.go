@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"html/template"
 	"regexp"
+	"strings"
 	"testing"
 	"time"
 
+	"go.icco.me/wallpapers/cmd/server/static"
 	"go.icco.me/wallpapers/db"
 )
 
@@ -203,8 +205,10 @@ func TestLayoutSharedElements(t *testing.T) {
 			}
 			body := buf.String()
 			assertContains(t, body, "daisyui")
-			assertContains(t, body, "web-vitals")
-			assertContains(t, body, "reportd.natwelch.com")
+			assertContains(t, body, `<script type="module" src="/js/vitals.js">`)
+			if strings.Contains(body, "<script>") || strings.Contains(body, `<script type="module">`) {
+				t.Error("inline script would be blocked by the CSP")
+			}
 		})
 	}
 }
@@ -250,4 +254,13 @@ func TestPageTitles(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestVitalsScript(t *testing.T) {
+	js, err := static.Assets.ReadFile("js/vitals.js")
+	if err != nil {
+		t.Fatalf("read vitals.js: %v", err)
+	}
+	assertContains(t, string(js), "web-vitals")
+	assertContains(t, string(js), "reportd.natwelch.com/analytics/wallpapers")
 }
