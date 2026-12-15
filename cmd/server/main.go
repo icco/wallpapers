@@ -36,6 +36,9 @@ const (
 	service = "walls"
 
 	jsonErrorKey = "error"
+
+	// csp allows the jsDelivr Tailwind and DaisyUI builds, the unpkg web-vitals module, and imgix images.
+	csp = "default-src 'none'; script-src 'self' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data: https://images.natwelch.com; connect-src https://reportd.natwelch.com; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; report-to default"
 )
 
 var (
@@ -85,6 +88,20 @@ type ColorsPageData struct {
 // TagsPageData holds data passed to the tags template
 type TagsPageData struct {
 	Tags []db.TagEntry
+}
+
+// newSecure builds the security-header middleware.
+func newSecure() *secure.Secure {
+	return secure.New(secure.Options{
+		SSLRedirect:           false,
+		SSLProxyHeaders:       map[string]string{"X-Forwarded-Proto": "https"},
+		FrameDeny:             true,
+		ContentTypeNosniff:    true,
+		BrowserXssFilter:      true,
+		ReferrerPolicy:        "no-referrer",
+		FeaturePolicy:         "geolocation 'none'; midi 'none'; sync-xhr 'none'; microphone 'none'; camera 'none'; magnetometer 'none'; gyroscope 'none'; fullscreen 'none'; payment 'none'; usb 'none'",
+		ContentSecurityPolicy: csp,
+	})
 }
 
 // routeTag stamps the chi route pattern onto otelhttp metric labels.
@@ -186,15 +203,7 @@ func main() {
 		// Migrations are owned by the uploader; the read-only server skips them.
 	}
 
-	secureMiddleware := secure.New(secure.Options{
-		SSLRedirect:        false,
-		SSLProxyHeaders:    map[string]string{"X-Forwarded-Proto": "https"},
-		FrameDeny:          true,
-		ContentTypeNosniff: true,
-		BrowserXssFilter:   true,
-		ReferrerPolicy:     "no-referrer",
-		FeaturePolicy:      "geolocation 'none'; midi 'none'; sync-xhr 'none'; microphone 'none'; camera 'none'; magnetometer 'none'; gyroscope 'none'; fullscreen 'none'; payment 'none'; usb 'none'",
-	})
+	secureMiddleware := newSecure()
 
 	r := chi.NewRouter()
 	r.Use(etag.Handler(false))
